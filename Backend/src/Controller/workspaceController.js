@@ -1,17 +1,7 @@
 import prisma from "../Prisma/client.js"
+import { getWorkspaceIfMember } from "../utils/access.js"
+import { serverError } from "../utils/serverError.js"
 
-// Returns the workspace if the user is the owner OR a member, else null.
-const getWorkspaceIfMember = async (workspaceId, userId) => {
-    return prisma.workspace.findFirst({
-        where: {
-            id: Number(workspaceId),
-            OR: [
-                { ownerId: userId },
-                { members: { some: { userId } } }
-            ]
-        }
-    })
-}
 
 // Returns the workspace only if the user is the owner, else null.
 const getWorkspaceIfOwner = async (workspaceId, userId) => {
@@ -26,6 +16,10 @@ const getWorkspaceIfOwner = async (workspaceId, userId) => {
 export const createWorkspace = async(req,res) => {
     try{
         const {name} = req.body
+
+        if(!name || !name.trim()){
+            return res.status(400).json({ message: "Name is required" })
+        }
 
         const workspace = await prisma.workspace.create({
             data: {
@@ -51,7 +45,7 @@ export const createWorkspace = async(req,res) => {
         res.status(201).json(workspace)
 
     }catch(err){
-        res.status(500).json({ message: err.message })
+            serverError(res, err)
     }
 }
 
@@ -78,7 +72,7 @@ export const getUserWorkspace = async(req,res) => {
         res.status(200).json(workspaces)
 
     }catch(err){
-        res.status(500).json({ message: err.message })
+            serverError(res, err)
     }
 }
 
@@ -96,7 +90,7 @@ export const getSingleWorkspace = async(req,res) => {
         res.status(200).json(workspace)
 
     }catch(err){
-        res.status(500).json({ message: err.message })
+        serverError(res, err)
     }
 }
 
@@ -145,8 +139,7 @@ export const addWorkspaceMember = async(req,res) => {
         res.status(201).json(member)
 
     }catch(err){
-        console.log(err)
-        res.status(500).json({ message: err.message })
+        serverError(res, err)
     }
 }
 
@@ -171,8 +164,7 @@ export const getWorkspaceMembers = async(req,res) => {
         res.status(200).json(members)
 
     }catch(err){
-        console.log(err)
-        res.status(500).json({ message: err.message })
+        serverError(res, err)
     }
 }
 
@@ -202,8 +194,7 @@ export const removeWorkspaceMember = async(req,res) => {
         res.status(200).json({ message: "Member removed successfully" })
 
     }catch(err){
-        console.log(err)
-        res.status(500).json({ message: err.message })
+        serverError(res, err)
     }
 }
 
@@ -223,7 +214,6 @@ export const deleteWorkspace = async(req,res) => {
         res.status(200).json({ message: "Workspace deleted successfully" })
 
     }catch(err){
-        console.log(err)
-        res.status(500).json({ message: err.message })
+        serverError(res, err)
     }
 }

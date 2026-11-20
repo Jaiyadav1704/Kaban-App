@@ -1,42 +1,29 @@
 import prisma from "../Prisma/client.js";
+import { getBoardForUser } from "../utils/access.js";
+import { serverError } from "../utils/serverError.js";
 
-export const createColumn = async(req,res) => {
-    try{
-        const {title, position, boardId} = req.body
-
-        const column = await prisma.column.create({
-            data:{
-                title,
-                position,
-                boardId
-            }
-        })
-
-        res.status(201).json(column)
-    }catch(err){
-        res.status(500).json({
-            message:err.message
-        })
-    }
-}
 
 export const getColumn = async(req,res) => {
     try{
-        const {boardId} = req.params
+        const id = Number(req.params.boardId)
+
+        if(!Number.isInteger(id)){
+            return res.status(400).json({ message: "Invalid board id" })
+        }
+
+        const access = await getBoardForUser(id, req.user.id)
+
+        if(!access){
+            return res.status(404).json({ message: "Board not found" })
+        }
 
         const columns = await prisma.column.findMany({
-            where : {
-                boardId: Number(boardId)
-            }, 
-            orderBy:{
-                position:"asc"
-            }
+            where : { boardId: id },
+            orderBy:{ position:"asc" }
         })
 
-        res.status(201).json(columns)
+        res.status(200).json(columns)
     }catch(err){
-        res.status(500).json({
-            message:err.message
-        })
+        serverError(res, err)
     }
 }

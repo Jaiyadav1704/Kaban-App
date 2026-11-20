@@ -1,8 +1,17 @@
 import prisma from "../Prisma/client.js";
+import {getBoardForUser, getWorkspaceIfMember} from "../utils/access.js"
+import { serverError } from "../utils/serverError.js";
 
 export const createBoard = async(req,res) => {
     try{
         const {title, workspaceId} = req.body
+
+        const workspace = await getWorkspaceIfMember(workspaceId, req.user.id)
+
+        if(!workspace){
+            return res.status(404).json({ message: "Workspace not found" })
+        }
+
 
         const board = await prisma.board.create({
             data: {
@@ -33,17 +42,19 @@ export const createBoard = async(req,res) => {
 
         res.status(201).json(board)
     }catch(err){
-        console.log(err)
-
-        res.status(500).json({
-            message:err.message
-        })
+        serverError(res, err)
     }
 }
 
 export const getBoards = async(req,res) => {
     try{
         const {workspaceId} = req.params
+
+        const workspace = await getWorkspaceIfMember(workspaceId, req.user.id)
+
+        if(!workspace){
+            return res.status(404).json({ message: "Workspace not found" })
+        }
 
         const boards = await prisma.board.findMany({
             where:{
@@ -71,44 +82,41 @@ export const getBoards = async(req,res) => {
         res.status(200).json(boardsWithTaskCount)
         
     }catch(err){
-        console.log(err)
-        res.status(500).json({
-            message:err.message
-        })
+        serverError(res, err)
     }
 }
 
 export const getSingleBoard = async(req,res) => {
     try{
-        const {boardId} = req.params
+            const {boardId} = req.params
 
-        const board = await prisma.board.findFirst({
-            where: {
-                id: Number(boardId),
-                workspace: {
-                    OR: [
-                        { ownerId: req.user.id },
-                        { members: { some: { userId: req.user.id } } }
-                    ]
-                }
+            const access = await getBoardForUser(boardId, req.user.id)
+
+            if(!access){
+                return res.status(404).json({ message: "Board not found" })
             }
-        })
 
-        if(!board){
-            return res.status(404).json({ message: "Board not found" })
+            res.status(200).json({ ...access.board, isOwner: access.isOwner })
+        
+        }catch(err){
+            serverError(res, err)
         }
-
-        res.status(200).json(board)
-    }catch(err){
-        console.log(err)
-        res.status(500).json({ message: err.message })
-    }
 }
 
 
 export const deleteBoard = async(req,res) => {
     try{
         const {boardId} = req.params
+
+        const access = await getBoardForUser(boardId, req.user.id)
+
+        if(!access){
+            return res.status(404).json({ message: "Board not found" })
+        }
+
+        if(!access.isOwner){
+            return res.status(403).json({ message: "Only the workspace owner can delete boards" })
+        }
 
         await prisma.board.delete({
             where:{
@@ -120,10 +128,6 @@ export const deleteBoard = async(req,res) => {
             message:"Board deleted successfully"
         })
     }catch(err){
-        console.log(err)
-
-        res.status(500).json({
-            message:err.message
-        })
+        serverError(res, err)
     }
 }

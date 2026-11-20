@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
 import prisma from "../Prisma/client.js";
+import { serverError } from "../utils/serverError.js";
 
 export const register = async(req,res) => {
     try {
@@ -39,10 +40,8 @@ export const register = async(req,res) => {
             token,
             user
         })
-    } catch(error){
-        res.status(500).json({
-            message: error.message,
-        })
+    } catch(err){
+        serverError(res, err)
     }
 
 }
@@ -83,9 +82,7 @@ export const login = async (req,res) => {
             user
         })
     }catch(err){
-        res.status(500).json({
-            message:err.message
-        })
+        serverError(res, err)
     }
 }
 
@@ -100,9 +97,6 @@ export const getUsers = async(req,res) => {
         })
         res.status(200).json(users)
     }catch(err){
-        console.log(err)
-        res.status(500).json({
-            message:err.message
-        })
+        serverError(res, err)
     }
 }

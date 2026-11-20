@@ -1,27 +1,13 @@
 import {useState, useEffect} from "react";
 import api from "../api/axios.js";
 
-function CreateTask({columns, defaultColumnId, onTaskCreated}){
+function CreateTask({columns,users=[], defaultColumnId, onTaskCreated}){
     const [title, setTitle] = useState("")
     const [description, setDescription] = useState("")
     const [priority, setPriority] = useState("Medium")
     const [dueDate, setDueDate] = useState("")
     const [assigneeId, setAssigneeId] = useState("")
     const [columnId, setColumnId] = useState(defaultColumnId ?? columns?.[0]?.id ?? "")
-    const [users, setUsers] = useState([])
-
-    useEffect (() => {
-        const fetchUsers = async() => {
-            try{
-                const response = await api.get("/auth/get-users")
-                setUsers(response.data)
-            }catch(error){
-                console.log(error)
-            }
-        }
-        
-        fetchUsers()
-    },[])
 
     const handleCreateTask = async(e) => {
         e.preventDefault()

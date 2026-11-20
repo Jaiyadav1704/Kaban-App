@@ -1,6 +1,6 @@
 import TaskCard from "./TaskCard";
 
-function Column({column, columns, tasks, onTaskDeleted, onTaskUpdated, onTaskMoved}) {
+function Column({column, columns, tasks, canDelete, onTaskDeleted, onTaskUpdated, onTaskMoved, users}) {
 
     const handleDragOver = (e) => {
         e.preventDefault();
@@ -27,6 +27,8 @@ function Column({column, columns, tasks, onTaskDeleted, onTaskUpdated, onTaskMov
                     key={task.id} 
                     task={task} 
                     columns = {columns}
+                    users={users}
+                    canDelete={canDelete}
                     onTaskDeleted={onTaskDeleted}
                     onTaskUpdated={onTaskUpdated} 
                     onTaskMoved = {onTaskMoved}

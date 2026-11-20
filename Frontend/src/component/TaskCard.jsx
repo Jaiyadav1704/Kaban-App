@@ -1,7 +1,7 @@
 import api from "../api/axios.js";
 import {useState, useEffect} from "react"
 
-function TaskCard({ task , columns, onTaskDeleted, onTaskUpdated, onTaskMoved}) {
+function TaskCard({ task , columns,users=[], canDelete, onTaskDeleted, onTaskUpdated, onTaskMoved}) {
 
     const [isEditing, setIsEditing] = useState(false);
     const [title, setTitle] = useState(task.title)
@@ -9,7 +9,6 @@ function TaskCard({ task , columns, onTaskDeleted, onTaskUpdated, onTaskMoved}) 
     const [priority, setPriority] = useState(task.priority)
     const [dueDate, setDueDate] = useState(task.dueDate ? task.dueDate.slice(0,10): "")
     const [assigneeId, setAssigneeId] = useState(task.assigneeId ? String(task.assigneeId) : "")
-    const [users, setUsers] = useState([])
 
     const [comments, setComments] = useState([])
     const [commentText, setCommentText] = useState("")
@@ -22,18 +21,6 @@ function TaskCard({ task , columns, onTaskDeleted, onTaskUpdated, onTaskMoved}) 
         setDueDate(task.dueDate ? task.dueDate.slice(0,10): "")
         setAssigneeId(task.assigneeId ? String(task.assigneeId) : "")
     },[task])
-
-    useEffect (() => {
-        const fetchUsers = async() => {
-            try{
-                const response = await api.get("/auth/get-users")
-                setUsers(response.data)
-            }catch(error){
-                console.log(error)
-            }
-        }
-        fetchUsers()
-    },[])
 
     useEffect(() => {
         const fetchComments = async() => {
@@ -234,13 +221,13 @@ function TaskCard({ task , columns, onTaskDeleted, onTaskUpdated, onTaskMoved}) 
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </button>
 
-            <button 
+            {canDelete && (<button 
             onClick={handleDeleteTask}
             aria-label="Delete task"
             className="text-gray-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-md transition"
             >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
-            </button>
+            </button>)}
         </div>
 
         <select

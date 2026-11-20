@@ -15,13 +15,22 @@ function BoardPage(){
     const [search, setSearch] = useState("")
     const [priorityFilter, setPriorityFilter] = useState("All")
     const [showCreate, setShowCreate] = useState(false)
+    const [members, setMembers] = useState([])
+
+    const fetchMembers = async(workspaceId) => {
+        try{
+            const response = await api.get(`/workspaces/get-members/${workspaceId}`)
+            setMembers(response.data.map((member) => member.user))
+        }catch(error){
+            console.log(error)
+        }
+    }
 
     const fetchBoard = async() => {
         try{
-            const response = await api.get(
-                `/boards/get-single-board/${boardId}`
-            )
+            const response = await api.get(`/boards/get-single-board/${boardId}`)
             setBoard(response.data)
+            fetchMembers(response.data.workspaceId)
         }catch(error){
             console.log(error)
         }
@@ -161,6 +170,8 @@ function BoardPage(){
                             <Column 
                             column={column}
                             columns={columns}
+                            users={members}
+                            canDelete= {board?.isOwner?? false}
                             tasks={filterTasks
                                 .filter((task) => task.columnId === column.id)
                                     .sort((a, b) => {
@@ -215,6 +226,7 @@ function BoardPage(){
 
                         <CreateTask
                             columns={columns}
+                            users={members}
                             onTaskCreated={handleTaskCreated}
                         />
                     </div>
