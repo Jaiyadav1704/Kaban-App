@@ -23,7 +23,7 @@ app.use("/comments", commentroute)
 app.get("/", async(req,res) => {
     const user = await prisma.user.findMany()
 
-    res.json(users)
+    res.json(user)
 })
 
 
