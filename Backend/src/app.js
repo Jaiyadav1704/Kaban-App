@@ -20,8 +20,11 @@ app.use("/columns", columnroute)
 app.use("/tasks", taskroute)
 app.use("/comments", commentroute)
 
+app.get("/", (req, res) => {
+  res.json({ message: "Kanban API is running" });
+});
+
 app.get("/", async(req,res) => {
-    res.json({ message: "Kanban API is running" });
     const user = await prisma.user.findMany()
 
     res.json(user)
