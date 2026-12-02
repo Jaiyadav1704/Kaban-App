@@ -1,6 +1,6 @@
 import express from "express";
 import { getColumn } from "../Controller/columnController.js";
-import protect from "../middleware/authMiddleware.js";
+import protect from "../Middleware/authMiddleware.js";
 import {validateId} from "../Middleware/validateId.js";
 
 const columnroute = express.Router();

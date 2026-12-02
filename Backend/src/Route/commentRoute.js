@@ -1,6 +1,6 @@
 import express from "express"
 import { getComments, createComment } from "../Controller/commentController.js"
-import protect from "../middleware/authMiddleware.js"
+import protect from "../Middleware/authMiddleware.js"
 import {validateId} from "../Middleware/validateId.js"
 
 const commentroute = express.Router()
