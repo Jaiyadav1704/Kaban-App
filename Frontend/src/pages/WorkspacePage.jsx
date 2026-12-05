@@ -23,6 +23,8 @@ function WorkspacePage() {
     const [search, setSearch] = useState("")
     const [showCreate, setShowCreate] = useState(false)
     const [showManage, setShowManage] = useState(false)
+    const [loading, setLoading] = useState(true)
+    const [slow, setSlow] = useState(false)
 
     const fetchBoards = async() => {
         try{
@@ -60,11 +62,29 @@ function WorkspacePage() {
         }
     }
 
+    // Load everything at once and show the loader until all three finish
     useEffect(() => { 
-        fetchBoards()
-        fetchWorkspace()
-        fetchMembers()
-    },[])
+        const loadAll = async() => {
+            setLoading(true)
+            await Promise.all([
+                fetchBoards(),
+                fetchWorkspace(),
+                fetchMembers()
+            ])
+            setLoading(false)
+        }
+        loadAll()
+    },[workspaceId])
+
+    // Show a "waking up" message if loading takes longer than 3 seconds
+    useEffect(() => {
+        if(!loading){
+            setSlow(false)
+            return
+        }
+        const timer = setTimeout(() => setSlow(true), 3000)
+        return () => clearTimeout(timer)
+    },[loading])
 
     const addBoards = (newBoard) => {
         setBoard((prev) => [...prev,newBoard])
@@ -127,6 +147,19 @@ function WorkspacePage() {
 
     const visibleMembers = members.slice(0, 4)
     const overflowCount = members.length - visibleMembers.length
+
+    if(loading){
+        return(
+            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
+                <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"></div>
+                <p className="text-sm text-gray-500">
+                    {slow
+                        ? "Waking up the server, this can take a few seconds..."
+                        : "Loading workspace..."}
+                </p>
+            </div>
+        )
+    }
 
     return(
         <div className="min-h-screen bg-slate-50">

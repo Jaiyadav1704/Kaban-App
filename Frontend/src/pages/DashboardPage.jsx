@@ -16,6 +16,8 @@ function DashboardPage() {
   const [search, setSearch] = useState("")
   const [showCreate, setShowCreate] = useState(false)
   const [deleteError, setDeleteError] = useState("")
+  const [loading, setLoading] = useState(true)
+  const [slow, setSlow] = useState(false)
 
   const {user, logout} = useAuth();
 
@@ -27,15 +29,26 @@ function DashboardPage() {
         "/workspaces/get-workspace"
       )
 
-      console.log(response.data)
       setWorkspaces(response.data)
     }catch(error){
       console.log(error)
+    }finally{
+      setLoading(false)
     }
   }
   useEffect(() => {
     fetchWorkspace()
   },[])
+
+  // Show a "waking up" message if loading takes longer than 3 seconds
+  useEffect(() => {
+    if(!loading){
+      setSlow(false)
+      return
+    }
+    const timer = setTimeout(() => setSlow(true), 3000)
+    return () => clearTimeout(timer)
+  },[loading])
 
   const handlelogout = () => {
     logout();
@@ -118,6 +131,16 @@ function DashboardPage() {
           </p>
         )}
 
+        {loading ? (
+          <div className="mt-16 flex flex-col items-center justify-center gap-4">
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"></div>
+            <p className="text-sm text-gray-500">
+              {slow
+                ? "Waking up the server, this can take a few seconds..."
+                : "Loading workspaces..."}
+            </p>
+          </div>
+        ) : (
         <div className="mt-8">
           {search && filteredWorkspaces.length === 0 && (
             <p className="text-gray-500 mb-4">
@@ -258,6 +281,7 @@ function DashboardPage() {
 
           </div>
         </div>
+        )}
 
       </div>
 

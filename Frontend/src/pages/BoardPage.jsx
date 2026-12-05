@@ -16,6 +16,8 @@ function BoardPage(){
     const [priorityFilter, setPriorityFilter] = useState("All")
     const [showCreate, setShowCreate] = useState(false)
     const [members, setMembers] = useState([])
+    const [loading, setLoading] = useState(true)
+    const [slow, setSlow] = useState(false)
 
     const fetchMembers = async(workspaceId) => {
         try{
@@ -30,7 +32,7 @@ function BoardPage(){
         try{
             const response = await api.get(`/boards/get-single-board/${boardId}`)
             setBoard(response.data)
-            fetchMembers(response.data.workspaceId)
+            await fetchMembers(response.data.workspaceId)
         }catch(error){
             console.log(error)
         }
@@ -41,7 +43,6 @@ function BoardPage(){
             const response = await api.get(
                 `/columns/get-columns/${boardId}`
             )
-            console.log("Columns:", response.data)
             setColumns(response.data)
         }catch(error){
             console.log(error)
@@ -53,7 +54,6 @@ function BoardPage(){
             const response = await api.get(
                 `/tasks/get-tasks/${boardId}`
             )
-            console.log("Tasks:", response.data)
             setTasks(response.data)
         }catch(error){
             console.log(error)
@@ -80,12 +80,29 @@ function BoardPage(){
         }
     }
 
-
+    // Load everything at once and show the loader until all of it finishes
     useEffect(() => {
-        fetchBoard();
-        fetchColumns();
-        fetchTasks();
-    },[])
+        const loadAll = async() => {
+            setLoading(true)
+            await Promise.all([
+                fetchBoard(),
+                fetchColumns(),
+                fetchTasks()
+            ])
+            setLoading(false)
+        }
+        loadAll()
+    },[boardId])
+
+    // Show a "waking up" message if loading takes longer than 3 seconds
+    useEffect(() => {
+        if(!loading){
+            setSlow(false)
+            return
+        }
+        const timer = setTimeout(() => setSlow(true), 3000)
+        return () => clearTimeout(timer)
+    },[loading])
 
     const addTask = (newTask) => {
     setTasks((prev) => [...prev,newTask]);
@@ -114,6 +131,19 @@ function BoardPage(){
         return matchesSearch && matchesPriority
     })
 
+    if(loading){
+        return(
+            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
+                <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"></div>
+                <p className="text-sm text-gray-500">
+                    {slow
+                        ? "Waking up the server, this can take a few seconds..."
+                        : "Loading board..."}
+                </p>
+            </div>
+        )
+    }
+
     return (
         <div className="min-h-screen bg-slate-50">
 
@@ -125,7 +155,7 @@ function BoardPage(){
                     ‹ Back to boards
                 </button>
                 <h1 className="text-4xl font-bold tracking-tight">
-                    {board?.title ?? "Loading..."}
+                    {board?.title}
                 </h1>
                 <p className="text-sm text-gray-500 mt-1">
                     {tasks.length} tasks across {columns.length} columns
