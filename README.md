@@ -8,6 +8,17 @@ This project was built to practice and demonstrate full-stack web development, i
 
 The application uses React for the frontend and Node.js with Express for the backend. PostgreSQL stores the application data, while Prisma ORM manages database access and migrations.
 
+## Live Demo
+
+- **App:** (https://kaban-app-z4h6-git-deployment-jaiyadav1704.vercel.app/)
+- **API:** https://kaban-app-five.vercel.app
+
+**Demo account** (use it to explore without registering):
+
+- Email: `demo@example.com`
+- Password: `123456`
+
+> The backend runs on a free tier, so the first request after a period of inactivity can take a few seconds while the server and database wake up.
 
 ## Features
 
@@ -19,7 +30,6 @@ The application uses React for the frontend and Node.js with Express for the bac
 - Assign tasks to users
 - Add comments to tasks
 - Store application data in a PostgreSQL database
-
 
 ## Tech Stack
 
@@ -40,6 +50,10 @@ The application uses React for the frontend and Node.js with Express for the bac
 - PostgreSQL
 - Prisma ORM
 
+## Deployment
+
+- Frontend and backend are deployed on Vercel
+- PostgreSQL is hosted on Neon
 
 ## Installation and Setup
 
@@ -71,10 +85,14 @@ Create a `.env` file by copying the example:
 cp .env.example .env
 ```
 
-Update `.env` with your own PostgreSQL connection string and JWT secret.
+Update `.env` with your own PostgreSQL connection string and JWT secret:
+
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/DATABASE_NAME"
+JWT_SECRET="your-secret-here"
+```
 
 ### 3. Set up the database
-
 
 Create a PostgreSQL database using your preferred PostgreSQL client (for example, `psql` or pgAdmin). Update `DATABASE_URL` in your `.env` file to point to that database.
 
@@ -100,12 +118,21 @@ Open a **new terminal** from the project root and run:
 ```bash
 cd Frontend
 npm install
+```
+
+Create a `Frontend/.env` file with the backend URL:
+
+```env
+VITE_API_URL=http://localhost:5001
+```
+
+Then start the app:
+
+```bash
 npm run dev
 ```
 
 Open the local URL printed by Vite in your terminal.
-
-
 
 ## Project Structure
 
