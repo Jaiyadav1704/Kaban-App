@@ -38,7 +38,11 @@ export const register = async(req,res) => {
         res.status(200).json({
             message:"User created successfully",
             token,
-            user
+            user: {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+            },
         })
     } catch(err){
         serverError(res, err)
@@ -79,7 +83,11 @@ export const login = async (req,res) => {
         res.status(200).json({
             message:"Login success",
             token,
-            user
+            user: {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+            },
         })
     }catch(err){
         serverError(res, err)
@@ -95,7 +103,9 @@ export const getUsers = async(req,res) => {
                 email:true
             }
         })
-        res.status(200).json(users)
+        res.status(200).json({
+            users
+        })
     }catch(err){
         serverError(res, err)
     }
