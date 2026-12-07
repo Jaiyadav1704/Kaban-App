@@ -35,7 +35,7 @@ export const register = async(req,res) => {
         {expiresIn: "7d",}
         );
 
-        res.status(200).json({
+        res.status(201).json({
             message:"User created successfully",
             token,
             user: {
@@ -70,7 +70,7 @@ export const login = async (req,res) => {
 
         if(!isPassword){
             return res.status(401).json({
-                message:"Invalid credentails"
+                message:"Invalid credentials"
             })
         }
 
