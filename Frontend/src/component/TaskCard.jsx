@@ -44,7 +44,8 @@ function TaskCard({ task , columns,users=[], canDelete, onTaskDeleted, onTaskUpd
         }
     }
 
-    const handleUpdateTask = async() => {
+    const handleUpdateTask = async(e) => {
+        e.preventDefault()
         try{
             const response = await api.put(`/tasks/update-task/${task.id}`, {
                 title, 
