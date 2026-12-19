@@ -18,6 +18,8 @@ function BoardPage(){
     const [members, setMembers] = useState([])
     const [loading, setLoading] = useState(true)
     const [slow, setSlow] = useState(false)
+    // Phones show one column at a time. null means "the first column".
+    const [activeColumnId, setActiveColumnId] = useState(null)
 
     const fetchMembers = async(workspaceId) => {
         try{
@@ -131,9 +133,13 @@ function BoardPage(){
         return matchesSearch && matchesPriority
     })
 
+    const currentColumnId = activeColumnId ?? columns[0]?.id
+    const taskCountFor = (columnId) =>
+        filterTasks.filter((task) => task.columnId === columnId).length
+
     if(loading){
         return(
-            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
+            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4 px-6 text-center">
                 <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"></div>
                 <p className="text-sm text-gray-500">
                     {slow
@@ -147,14 +153,14 @@ function BoardPage(){
     return (
         <div className="min-h-screen bg-slate-50">
 
-            <div className="px-10 py-8 border-b border-gray-200 bg-white">
+            <div className="px-5 py-6 sm:px-10 sm:py-8 border-b border-gray-200 bg-white">
                 <button
                     onClick={() => navigate(-1)}
                     className="text-sm text-gray-500 hover:text-blue-600 transition mb-2"
                 >
                     ‹ Back to boards
                 </button>
-                <h1 className="text-4xl font-bold tracking-tight">
+                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight break-words">
                     {board?.title}
                 </h1>
                 <p className="text-sm text-gray-500 mt-1">
@@ -162,15 +168,15 @@ function BoardPage(){
                 </p>
             </div>
 
-            <div className="p-10">
+            <div className="p-5 sm:p-10">
 
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
-                    <div className="flex gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8">
+                    <div className="flex w-full gap-3 sm:w-auto">
                         <input 
                         type="text" 
                         placeholder="Search tasks..." 
                         value={search} onChange={(e) => setSearch(e.target.value)} 
-                        className="border border-gray-300 p-2 rounded w-64 focus:outline-none focus:border-blue-400" /> 
+                        className="border border-gray-300 p-2 rounded min-w-0 flex-1 sm:w-64 sm:flex-none focus:outline-none focus:border-blue-400" /> 
                         
                         <select 
                         value={priorityFilter} 
@@ -185,50 +191,75 @@ function BoardPage(){
 
                     <button
                         onClick={() => setShowCreate(true)}
-                        className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2 rounded-lg transition"
+                        className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2 rounded-lg transition"
                     >
                         + Add Task
                     </button>
                 </div>
 
-                <div className="flex">
-                    {columns.map((column, index) => (
-                        <div
-                            key={column.id}
-                            className={`flex-1 px-6 ${index === 0 ? "pl-0" : ""} ${index === columns.length - 1 ? "pr-0" : ""} ${index !== columns.length - 1 ? "border-r border-gray-200" : ""}`}
-                        >
-                            <Column 
-                            column={column}
-                            columns={columns}
-                            users={members}
-                            canDelete= {board?.isOwner?? false}
-                            tasks={filterTasks
-                                .filter((task) => task.columnId === column.id)
-                                    .sort((a, b) => {
-                                        const priorityOrder = {
-                                            high: 1,
-                                            medium: 2,
-                                            low: 3
-                                        }
+                {/* Phones only: pick which column to look at */}
+                <div role="group" aria-label="Columns" className="mb-5 flex gap-1 rounded-xl bg-gray-100 p-1 md:hidden">
+                    {columns.map((column) => {
+                        const isActive = column.id === currentColumnId
+                        return (
+                            <button
+                                key={column.id}
+                                type="button"
+                                aria-pressed={isActive}
+                                onClick={() => setActiveColumnId(column.id)}
+                                className={`flex-1 rounded-lg px-2 py-2 text-sm font-medium transition ${
+                                    isActive ? "bg-white text-blue-700 shadow-sm" : "text-gray-600"
+                                }`}
+                            >
+                                {column.title}
+                                <span className="ml-1.5 text-xs text-gray-400">{taskCountFor(column.id)}</span>
+                            </button>
+                        )
+                    })}
+                </div>
 
-                                        const pa = priorityOrder[String(a.priority).toLowerCase()] ?? 2
-                                        const pb = priorityOrder[String(b.priority).toLowerCase()] ?? 2
+                <div className="flex flex-col md:flex-row">
+                    {columns.map((column, index) => {
+                        const isActive = column.id === currentColumnId
+                        const isLast = index === columns.length - 1
+                        return (
+                            <div
+                                key={column.id}
+                                className={`min-w-0 md:flex-1 md:px-6 ${isActive ? "block" : "hidden md:block"} ${index === 0 ? "md:pl-0" : ""} ${isLast ? "md:pr-0" : "md:border-r md:border-gray-200"}`}
+                            >
+                                <Column 
+                                column={column}
+                                columns={columns}
+                                users={members}
+                                canDelete= {board?.isOwner?? false}
+                                tasks={filterTasks
+                                    .filter((task) => task.columnId === column.id)
+                                        .sort((a, b) => {
+                                            const priorityOrder = {
+                                                high: 1,
+                                                medium: 2,
+                                                low: 3
+                                            }
 
-                                        const priorityDifference = pa - pb
+                                            const pa = priorityOrder[String(a.priority).toLowerCase()] ?? 2
+                                            const pb = priorityOrder[String(b.priority).toLowerCase()] ?? 2
 
-                                        if (priorityDifference !== 0) {
-                                            return priorityDifference
-                                        }
+                                            const priorityDifference = pa - pb
 
-                                        return a.position - b.position
-                                    })
-                            }
-                            onTaskDeleted={deleteTask}
-                            onTaskUpdated={updateTask}
-                            onTaskMoved={moveTask}
-                            />
-                        </div>
-                    ))}
+                                            if (priorityDifference !== 0) {
+                                                return priorityDifference
+                                            }
+
+                                            return a.position - b.position
+                                        })
+                                }
+                                onTaskDeleted={deleteTask}
+                                onTaskUpdated={updateTask}
+                                onTaskMoved={moveTask}
+                                />
+                            </div>
+                        )
+                    })}
                 </div>
             </div>
 
@@ -239,26 +270,28 @@ function BoardPage(){
                 >
                     <div
                         onClick={(e) => e.stopPropagation()}
-                        className="bg-white rounded-2xl p-7 w-full max-w-md relative shadow-xl"
+                        className="relative w-full max-w-md rounded-2xl bg-white shadow-xl"
                     >
                         <button
                             onClick={() => setShowCreate(false)}
-                            className="absolute top-4 right-4 text-gray-400 hover:text-gray-800 text-xl leading-none"
+                            className="absolute top-4 right-4 z-10 text-gray-400 hover:text-gray-800 text-xl leading-none"
                             aria-label="Close"
                         >
                             ×
                         </button>
 
-                        <h3 className="text-lg font-semibold mb-1">New task</h3>
-                        <p className="text-sm text-gray-500 mb-5">
-                            Fill in the details and assign it to a column.
-                        </p>
+                        <div className="max-h-[85vh] overflow-y-auto p-5 sm:p-7">
+                            <h3 className="text-lg font-semibold mb-1 pr-8">New task</h3>
+                            <p className="text-sm text-gray-500 mb-5">
+                                Fill in the details and assign it to a column.
+                            </p>
 
-                        <CreateTask
-                            columns={columns}
-                            users={members}
-                            onTaskCreated={handleTaskCreated}
-                        />
+                            <CreateTask
+                                columns={columns}
+                                users={members}
+                                onTaskCreated={handleTaskCreated}
+                            />
+                        </div>
                     </div>
                 </div>
             )}

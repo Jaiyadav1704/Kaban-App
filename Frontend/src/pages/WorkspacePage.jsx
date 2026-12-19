@@ -150,7 +150,7 @@ function WorkspacePage() {
 
     if(loading){
         return(
-            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
+            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4 px-6 text-center">
                 <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"></div>
                 <p className="text-sm text-gray-500">
                     {slow
@@ -164,24 +164,24 @@ function WorkspacePage() {
     return(
         <div className="min-h-screen bg-slate-50">
 
-            <div className="flex justify-between items-start px-10 py-8 border-b border-gray-200 bg-white">
-                <div>
+            <div className="flex flex-col gap-5 px-5 py-6 sm:px-10 sm:py-8 md:flex-row md:items-start md:justify-between border-b border-gray-200 bg-white">
+                <div className="min-w-0 w-full md:w-auto">
                     <button
                         onClick={() => navigate(-1)}
                         className="text-sm text-gray-500 hover:text-blue-600 transition mb-2"
                     >
                         ‹ Back to workspaces
                     </button>
-                    <h1 className="text-4xl font-bold tracking-tight">
+                    <h1 className="text-3xl sm:text-4xl font-bold tracking-tight break-words">
                         {workspace?.name}
                     </h1>
-                    <div className="mt-4">
+                    <div className="mt-4 w-full max-w-md">
                         <AddMember
                             workspaceId={workspaceId}
                             onMemberAdded={handleMemberAdded}
                         />
                     </div>
-                    <p className="text-sm text-gray-500 mt-1">
+                    <p className="text-sm text-gray-500 mt-3">
                         {boards.length} boards
                     </p>
                 </div>
@@ -209,7 +209,7 @@ function WorkspacePage() {
                             {isOwner && (
                                 <button
                                     onClick={() => setShowManage(true)}
-                                    className="text-blue-600 hover:text-blue-700 hover:underline"
+                                    className="py-1 text-blue-600 hover:text-blue-700 hover:underline"
                                 >
                                     Manage
                                 </button>
@@ -219,7 +219,7 @@ function WorkspacePage() {
                 )}
             </div>
 
-            <div className="p-10">
+            <div className="p-5 sm:p-10">
 
                 <div className="mt-0">
                     <input 
@@ -227,10 +227,10 @@ function WorkspacePage() {
                         placeholder="Search boards..." 
                         value={search} 
                         onChange={(e) => setSearch(e.target.value)} 
-                        className="border p-2 rounded w-64 focus:outline-none focus:border-blue-400" /> 
+                        className="border p-2 rounded w-full sm:w-64 focus:outline-none focus:border-blue-400" /> 
                 </div>
 
-                <div className="mt-8">
+                <div className="mt-6 sm:mt-8">
                     {search && filteredBoards.length === 0 && (
                         <p className="text-gray-500 mb-4">
                             No boards found.
@@ -281,8 +281,10 @@ function WorkspacePage() {
                                             items-center
                                             justify-center
                                             text-gray-300
-                                            opacity-0
+                                            opacity-100
+                                            [@media(hover:hover)]:opacity-0
                                             group-hover:opacity-100
+                                            focus-visible:opacity-100
                                             hover:bg-red-50
                                             hover:text-red-600
                                             transition
@@ -299,7 +301,7 @@ function WorkspacePage() {
                                 )}
 
                                 <div>
-                                    <h2 className="text-xl font-semibold pr-8">
+                                    <h2 className="text-xl font-semibold pr-8 break-words">
                                         {board.title}
                                     </h2>
 
@@ -355,7 +357,7 @@ function WorkspacePage() {
                 >
                     <div
                         onClick={(e) => e.stopPropagation()}
-                        className="bg-white rounded-2xl p-7 w-full max-w-sm relative shadow-xl"
+                        className="bg-white rounded-2xl p-5 sm:p-7 w-full max-w-sm relative shadow-xl"
                     >
                         <button
                             onClick={() => setShowCreate(false)}
@@ -365,7 +367,7 @@ function WorkspacePage() {
                             ×
                         </button>
 
-                        <h3 className="text-lg font-semibold mb-1">New board</h3>
+                        <h3 className="text-lg font-semibold mb-1 pr-8">New board</h3>
                         <p className="text-sm text-gray-500 mb-5">
                             Give your board a name to get started.
                         </p>
@@ -382,7 +384,7 @@ function WorkspacePage() {
                 >
                     <div
                         onClick={(e) => e.stopPropagation()}
-                        className="bg-white rounded-2xl p-7 w-full max-w-sm relative shadow-xl"
+                        className="bg-white rounded-2xl p-5 sm:p-7 w-full max-w-sm relative shadow-xl"
                     >
                         <button
                             onClick={() => setShowManage(false)}
@@ -392,7 +394,7 @@ function WorkspacePage() {
                             ×
                         </button>
 
-                        <h3 className="text-lg font-semibold mb-1">Manage members</h3>
+                        <h3 className="text-lg font-semibold mb-1 pr-8">Manage members</h3>
                         <p className="text-sm text-gray-500 mb-5">
                             Remove people who no longer need access.
                         </p>
@@ -422,7 +424,7 @@ function WorkspacePage() {
                                     ) : (
                                         <button
                                             onClick={() => handleRemoveMember(member.user.id)}
-                                            className="text-xs text-red-500 hover:text-red-700 hover:underline flex-none"
+                                            className="py-1 text-xs text-red-500 hover:text-red-700 hover:underline flex-none"
                                         >
                                             Remove
                                         </button>

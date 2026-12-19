@@ -97,24 +97,24 @@ function DashboardPage() {
   return (
     <div className="min-h-screen bg-slate-50">
 
-      <div className="flex justify-between items-center px-10 py-8 border-b border-gray-200 bg-white">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-lg flex-none">
+      <div className="flex items-center justify-between gap-3 px-5 py-5 sm:px-10 sm:py-8 border-b border-gray-200 bg-white">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+          <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-base sm:text-lg flex-none">
             {getInitials(user?.name)}
           </div>
-          <h1 className="text-4xl font-bold tracking-tight">
+          <h1 className="min-w-0 text-2xl sm:text-4xl font-bold tracking-tight break-words">
             Welcome {user?.name}
           </h1>
         </div>
 
         <button
           onClick={handlelogout}
-          className="border px-4 py-2 rounded hover:bg-blue-600 hover:text-white hover:border-blue-600 transition hover:shadow-xl">
+          className="flex-none border px-3 py-2 sm:px-4 rounded hover:bg-blue-600 hover:text-white hover:border-blue-600 transition hover:shadow-xl">
           Logout
         </button>
       </div>
 
-      <div className="p-10">
+      <div className="p-5 sm:p-10">
 
         <div className="mt-0">
           <input 
@@ -122,17 +122,17 @@ function DashboardPage() {
             placeholder="Search workspaces..." 
             value={search} 
             onChange={(e) => setSearch(e.target.value)} 
-            className="border p-2 rounded w-64 focus:outline-none focus:border-blue-400 " /> 
+            className="border p-2 rounded w-full sm:w-64 focus:outline-none focus:border-blue-400 " /> 
         </div>
 
         {deleteError && (
-          <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mt-4 inline-block">
+          <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mt-4 inline-block max-w-full break-words">
             {deleteError}
           </p>
         )}
 
         {loading ? (
-          <div className="mt-16 flex flex-col items-center justify-center gap-4">
+          <div className="mt-16 flex flex-col items-center justify-center gap-4 px-6 text-center">
             <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"></div>
             <p className="text-sm text-gray-500">
               {slow
@@ -141,7 +141,7 @@ function DashboardPage() {
             </p>
           </div>
         ) : (
-        <div className="mt-8">
+        <div className="mt-6 sm:mt-8">
           {search && filteredWorkspaces.length === 0 && (
             <p className="text-gray-500 mb-4">
               No workspaces found.
@@ -197,8 +197,10 @@ function DashboardPage() {
                         items-center
                         justify-center
                         text-gray-300
-                        opacity-0
+                        opacity-100
+                        [@media(hover:hover)]:opacity-0
                         group-hover:opacity-100
+                        focus-visible:opacity-100
                         hover:bg-red-50
                         hover:text-red-600
                         transition
@@ -215,7 +217,7 @@ function DashboardPage() {
                   )}
 
                   <div>
-                    <h2 className="text-xl font-semibold pr-8">
+                    <h2 className="text-xl font-semibold pr-8 break-words">
                       {workspace.name}
                     </h2>
 
@@ -292,7 +294,7 @@ function DashboardPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-2xl p-7 w-full max-w-sm relative shadow-xl"
+            className="bg-white rounded-2xl p-5 sm:p-7 w-full max-w-sm relative shadow-xl"
           >
             <button
               onClick={() => setShowCreate(false)}
@@ -302,7 +304,7 @@ function DashboardPage() {
               ×
             </button>
 
-            <h3 className="text-lg font-semibold mb-1">New workspace</h3>
+            <h3 className="text-lg font-semibold mb-1 pr-8">New workspace</h3>
             <p className="text-sm text-gray-500 mb-5">
               Give your workspace a name to get started.
             </p>
